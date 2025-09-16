@@ -1,0 +1,1533 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Leonel | Desarrollador Django & Python</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Orbitron:wght@500;700&display=swap');
+
+        :root {
+            --primary: #00b8ff;
+            --secondary: #0088cc;
+            --dark: #0a0a0a;
+            --darker: #050505;
+        }
+
+        body {
+            font-family: 'JetBrains Mono', monospace;
+            background-color: var(--darker);
+            color: #f1f1f1;
+            overflow-x: hidden;
+        }
+
+        .title-font {
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        .glow-text {
+            text-shadow: 0 0 8px rgba(0, 184, 255, 0.6);
+        }
+
+        .glow-box {
+            box-shadow: 0 0 15px rgba(0, 184, 255, 0.4);
+        }
+
+        .terminal-cursor {
+            display: inline-block;
+            width: 10px;
+            height: 20px;
+            background: var(--primary);
+            animation: blink 1s step-end infinite;
+        }
+
+        @keyframes blink {
+            from, to { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        .hexagon {
+            clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+        }
+
+        .skill-bar {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .skill-bar::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            animation: fillBar 2s ease-out forwards;
+        }
+
+        @keyframes fillBar {
+            from { width: 0; }
+            to { width: var(--skill-level); }
+        }
+
+        .project-card {
+            transition: all 0.3s ease;
+        }
+
+        .project-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(0, 184, 255, 0.3);
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.35em 0.65em;
+            font-size: 0.75em;
+            font-weight: 700;
+            line-height: 1;
+            color: #fff;
+            text-align: center;
+            white-space: nowrap;
+            vertical-align: baseline;
+            border-radius: 0.25rem;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 100;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+        }
+        
+        .modal-content {
+            background-color: #1a1a1a;
+            margin: 5% auto;
+            padding: 20px;
+            border-radius: 10px;
+            width: 80%;
+            max-width: 900px;
+            position: relative;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        .close {
+            color: #aaa;
+            position: absolute;
+            top: 10px;
+            right: 25px;
+            font-size: 35px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        
+        .close:hover {
+            color: white;
+        }
+        
+        .project-gallery {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .project-gallery img {
+            width: 100%;
+            border-radius: 5px;
+            transition: transform 0.3s;
+        }
+        
+        .project-gallery img:hover {
+            transform: scale(1.03);
+        }
+        
+        /* Efecto Matrix para el fondo */
+        .matrix-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.03;
+            pointer-events: none;
+        }
+        /* Estilos para la galería en móviles */
+        @media (max-width: 768px) {
+            .project-gallery {
+                grid-template-columns: 1fr !important; /* Una sola columna en móviles */
+                gap: 10px !important;
+                max-height: 400px !important;
+                overflow-y: auto !important;
+            }
+            
+            .project-gallery img {
+                height: 200px !important;
+                object-fit: cover !important;
+            }
+            
+            .modal-content {
+                width: 95% !important;
+                margin: 10% auto !important;
+                padding: 15px !important;
+            }
+            }
+
+            /* Scroll personalizado para la galería */
+            .project-gallery::-webkit-scrollbar {
+                width: 6px;
+            }
+
+            .project-gallery::-webkit-scrollbar-track {
+                background: #2d2d2d;
+                border-radius: 3px;
+            }
+
+            .project-gallery::-webkit-scrollbar-thumb {
+                background: #00b8ff;
+                border-radius: 3px;
+            }
+
+            .project-gallery::-webkit-scrollbar-thumb:hover {
+                background: #0088cc;
+            }
+    </style>
+</head>
+<body>
+    <!-- Fondo de efecto Matrix -->
+    <canvas id="matrix" class="matrix-bg"></canvas>
+
+    <!-- Barra de navegación -->
+    <nav class="bg-black bg-opacity-80 backdrop-blur-md fixed w-full z-50 border-b border-gray-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0">
+                        <span class="text-2xl font-bold title-font text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-cyan-500">
+                            &lt;LeonelDev/&gt;
+                        </span>
+                    </div>
+                </div>
+                <div class="hidden md:block">
+                    <div class="ml-10 flex items-baseline space-x-8">
+                        <a href="#home" class="text-gray-300 hover:text-cyan-400 px-3 py-2 rounded-md text-sm font-medium transition-all duration-300">Inicio</a>
+                        <a href="#about" class="text-gray-300 hover:text-cyan-400 px-3 py-2 rounded-md text-sm font-medium transition-all duration-300">Sobre mí</a>
+                        <a href="#skills" class="text-gray-300 hover:text-cyan-400 px-3 py-2 rounded-md text-sm font-medium transition-all duration-300">Habilidades</a>
+                        <a href="#projects" class="text-gray-300 hover:text-cyan-400 px-3 py-2 rounded-md text-sm font-medium transition-all duration-300">Proyectos</a>
+                        <a href="#contact" class="text-gray-300 hover:text-cyan-400 px-3 py-2 rounded-md text-sm font-medium transition-all duration-300">Contacto</a>
+                    </div>
+                </div>
+                <div class="md:hidden">
+                    <button class="text-gray-300 hover:text-cyan-400 focus:outline-none" id="mobile-menu-button">
+                        <i class="fas fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- Menú móvil -->
+        <div class="hidden md:hidden bg-gray-900" id="mobile-menu">
+            <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3">
+                <a href="#home" class="text-gray-300 hover:text-cyan-400 block px-3 py-2 rounded-md text-base font-medium">Inicio</a>
+                <a href="#about" class="text-gray-300 hover:text-cyan-400 block px-3 py-2 rounded-md text-base font-medium">Sobre mí</a>
+                <a href="#skills" class="text-gray-300 hover:text-cyan-400 block px-3 py-2 rounded-md text-base font-medium">Habilidades</a>
+                <a href="#projects" class="text-gray-300 hover:text-cyan-400 block px-3 py-2 rounded-md text-base font-medium">Proyectos</a>
+                <a href="#contact" class="text-gray-300 hover:text-cyan-400 block px-3 py-2 rounded-md text-base font-medium">Contacto</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Sección Hero -->
+    <section id="home" class="min-h-screen flex items-center justify-center pt-16 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-7xl mx-auto text-center">
+            <div class="mb-6">
+                <div class="hexagon bg-gradient-to-br from-blue-500 to-cyan-600 w-32 h-32 mx-auto flex items-center justify-center glow-box">
+                    <i class="fas fa-code text-5xl text-white"></i>
+                </div>
+            </div>
+            <h1 class="text-4xl md:text-6xl font-bold mb-6 title-font glow-text">
+                Hola, soy <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-cyan-500">Leonel</span>
+            </h1>
+            <div class="text-xl md:text-2xl mb-8">
+                <span class="typewriter text-cyan-400"></span><span class="terminal-cursor"></span>
+            </div>
+            <p class="text-gray-400 max-w-3xl mx-auto mb-10">
+                Desarrollador especializado en crear soluciones web con Django, aplicaciones híbridas con Ionic/Angular y software con Python. Transformo ideas en aplicaciones funcionales y eficientes.
+            </p>
+            <div class="flex justify-center space-x-4">
+                <a href="#projects" class="bg-gradient-to-r from-blue-500 to-cyan-600 text-white px-6 py-3 rounded-md font-medium hover:opacity-90 transition-all duration-300 flex items-center">
+                    <i class="fas fa-laptop-code mr-2"></i> Ver Proyectos
+                </a>
+                <a href="#contact" class="border border-cyan-500 text-cyan-500 px-6 py-3 rounded-md font-medium hover:bg-cyan-500 hover:bg-opacity-10 transition-all duration-300 flex items-center">
+                    <i class="fas fa-paper-plane mr-2"></i> Contactar
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Sección Sobre Mí -->
+    <section id="about" class="py-20 px-4 sm:px-6 lg:px-8 bg-black bg-opacity-50">
+        <div class="max-w-7xl mx-auto">
+            <h2 class="text-3xl md:text-4xl font-bold mb-12 text-center title-font glow-text">
+                <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-cyan-500">Sobre</span> Mí
+            </h2>
+
+            <div class="flex flex-col md:flex-row items-center gap-12">
+                <div class="md:w-1/3 flex justify-center">
+                    <div class="relative">
+                        <div class="w-64 h-64 bg-gradient-to-br from-blue-500 to-cyan-600 rounded-full glow-box flex items-center justify-center">
+                            <!-- TU IMAGEN DE PERFIL (ya configurada para Django) -->
+                            <img src="{% static 'img/PerfilTemporal.jpg' %}" 
+                                 alt="Profile"
+                                 class="w-60 h-60 rounded-full object-cover border-4 border-black">
+                        </div>
+                        <div class="absolute -bottom-5 -right-5 bg-gray-900 p-3 rounded-full border-2 border-cyan-500">
+                            <i class="fas fa-code text-2xl text-cyan-500"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="md:w-2/3">
+                    <h3 class="text-2xl font-bold mb-4 text-cyan-400">Desarrollador Backend & Python</h3>
+                    <p class="text-gray-300 mb-6">
+                        Soy un desarrollador especializado en el ecosistema de Python, con experiencia en Django para desarrollo web, Ionic/Angular para aplicaciones híbridas y Python para desarrollo de software. Me apasiona crear soluciones eficientes que resuelvan problemas reales.
+                    </p>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                        <div class="flex items-start">
+                            <div class="text-cyan-500 mr-4 mt-1">
+                                <i class="fas fa-chevron-right"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-white">Nombre:</h4>
+                                <p class="text-gray-400">Leonel</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start">
+                            <div class="text-cyan-500 mr-4 mt-1">
+                                <i class="fas fa-chevron-right"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-white">Email:</h4>
+                                <p class="text-gray-400">liocode101777@gmail.com</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start">
+                            <div class="text-cyan-500 mr-4 mt-1">
+                                <i class="fas fa-chevron-right"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-white">Especialidad:</h4>
+                                <p class="text-gray-400">Django, Ionic, Angular, Python</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start">
+                            <div class="text-cyan-500 mr-4 mt-1">
+                                <i class="fas fa-chevron-right"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-white">Certificaciones:</h4>
+                                <p class="text-gray-400">Python Intermedio, Consultas BD</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap gap-3">
+                        <a href="https://github.com/Lionel1284" class="bg-gray-800 hover:bg-gray-700 text-white px-4 py-2 rounded-md text-sm font-medium transition-all duration-300 flex items-center">
+                            <i class="fab fa-github mr-2"></i> GitHub
+                        </a>
+                        <a href="#" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md text-sm font-medium transition-all duration-300 flex items-center">
+                            <i class="fab fa-linkedin mr-2"></i> LinkedIn
+                        </a>
+                        <a href="#" class="bg-gray-700 hover:bg-gray-600 text-white px-4 py-2 rounded-md text-sm font-medium transition-all duration-300 flex items-center">
+                            <i class="fab fa-python mr-2"></i> Python
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Sección Habilidades -->
+    <section id="skills" class="py-20 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-7xl mx-auto">
+            <h2 class="text-3xl md:text-4xl font-bold mb-12 text-center title-font glow-text">
+                Mis <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-cyan-500">Habilidades</span>
+            </h2>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-12">
+                <div>
+                    <h3 class="text-2xl font-bold mb-6 text-cyan-400 flex items-center">
+                        <i class="fas fa-code mr-3"></i> Desarrollo Backend
+                    </h3>
+
+                    <div class="space-y-6">
+                        <div>
+                            <div class="flex justify-between mb-2">
+                                <span class="font-medium">Python</span>
+                                <span class="text-cyan-400">90%</span>
+                            </div>
+                            <div class="w-full bg-gray-800 rounded-full h-2.5">
+                                <div class="skill-bar h-2.5 rounded-full" style="--skill-level: 90%"></div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between mb-2">
+                                <span class="font-medium">Django</span>
+                                <span class="text-cyan-400">85%</span>
+                            </div>
+                            <div class="w-full bg-gray-800 rounded-full h-2.5">
+                                <div class="skill-bar h-2.5 rounded-full" style="--skill-level: 85%"></div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between mb-2">
+                                <span class="font-medium">Bases de Datos (SQL)</span>
+                                <span class="text-cyan-400">70%</span>
+                            </div>
+                            <div class="w-full bg-gray-800 rounded-full h-2.5">
+                                <div class="skill-bar h-2.5 rounded-full" style="--skill-level: 80%"></div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between mb-2">
+                                <span class="font-medium">APIs REST</span>
+                                <span class="text-cyan-400">60%</span>
+                            </div>
+                            <div class="w-full bg-gray-800 rounded-full h-2.5">
+                                <div class="skill-bar h-2.5 rounded-full" style="--skill-level: 75%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <h3 class="text-2xl font-bold mb-6 text-blue-400 flex items-center">
+                        <i class="fas fa-mobile-alt mr-3"></i> Frontend & Móvil
+                    </h3>
+
+                    <div class="space-y-6">
+                        <div>
+                            <div class="flex justify-between mb-2">
+                                <span class="font-medium">HTML/CSS/JavaScript</span>
+                                <span class="text-blue-400">80%</span>
+                            </div>
+                            <div class="w-full bg-gray-800 rounded-full h-2.5">
+                                <div class="skill-bar h-2.5 rounded-full" style="--skill-level: 80%"></div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between mb-2">
+                                <span class="font-medium">Ionic/Angular</span>
+                                <span class="text-blue-400">75%</span>
+                            </div>
+                            <div class="w-full bg-gray-800 rounded-full h-2.5">
+                                <div class="skill-bar h-2.5 rounded-full" style="--skill-level: 75%"></div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between mb-2">
+                                <span class="font-medium">Bootstrap/Tailwind</span>
+                                <span class="text-blue-400">70%</span>
+                            </div>
+                            <div class="w-full bg-gray-800 rounded-full h-2.5">
+                                <div class="skill-bar h-2.5 rounded-full" style="--skill-level: 70%"></div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between mb-2">
+                                <span class="font-medium">Git/GitHub</span>
+                                <span class="text-blue-400">65%</span>
+                            </div>
+                            <div class="w-full bg-gray-800 rounded-full h-2.5">
+                                <div class="skill-bar h-2.5 rounded-full" style="--skill-level: 75%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-16">
+                <h3 class="text-2xl font-bold mb-6 text-purple-400 flex items-center justify-center">
+                    <i class="fas fa-tools mr-3"></i> Tecnologías & Herramientas
+                </h3>
+
+                <div class="flex flex-wrap justify-center gap-4">
+                    <div class="bg-gray-900 px-4 py-2 rounded-md flex items-center hover:bg-gray-800 transition-all duration-300">
+                        <i class="fab fa-python text-xl mr-2 text-blue-500"></i>
+                        <span>Python</span>
+                    </div>
+                    <div class="bg-gray-900 px-4 py-2 rounded-md flex items-center hover:bg-gray-800 transition-all duration-300">
+                        <i class="fab fa-django text-xl mr-2 text-green-500"></i>
+                        <span>Django</span>
+                    </div>
+                    <div class="bg-gray-900 px-4 py-2 rounded-md flex items-center hover:bg-gray-800 transition-all duration-300">
+                        <i class="fab fa-angular text-xl mr-2 text-red-500"></i>
+                        <span>Angular</span>
+                    </div>
+                    <div class="bg-gray-900 px-4 py-2 rounded-md flex items-center hover:bg-gray-800 transition-all duration-300">
+                        <i class="fab fa-html5 text-xl mr-2 text-orange-500"></i>
+                        <span>HTML5</span>
+                    </div>
+                    <div class="bg-gray-900 px-4 py-2 rounded-md flex items-center hover:bg-gray-800 transition-all duration-300">
+                        <i class="fab fa-css3-alt text-xl mr-2 text-blue-400"></i>
+                        <span>CSS3</span>
+                    </div>
+                    <div class="bg-gray-900 px-4 py-2 rounded-md flex items-center hover:bg-gray-800 transition-all duration-300">
+                        <i class="fas fa-database text-xl mr-2 text-yellow-500"></i>
+                        <span>SQL</span>
+                    </div>
+                    <div class="bg-gray-900 px-4 py-2 rounded-md flex items-center hover:bg-gray-800 transition-all duration-300">
+                        <i class="fab fa-git-alt text-xl mr-2 text-orange-600"></i>
+                        <span>Git</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Sección Proyectos -->
+    <section id="projects" class="py-20 px-4 sm:px-6 lg:px-8 bg-black bg-opacity-50">
+        <div class="max-w-7xl mx-auto">
+            <h2 class="text-3xl md:text-4xl font-bold mb-12 text-center title-font glow-text">
+                Mis <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-cyan-500">Proyectos</span>
+            </h2>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Proyecto 1 - Dashboard Administrativo -->
+                <div class="project-card bg-gray-900 rounded-lg overflow-hidden border border-gray-800 transition-all duration-500">
+                    <div class="relative">
+                        <img src="https://images.unsplash.com/photo-1552664730-d307ca884978?ixlib=rb-4.0.3&auto=format&fit=crop&w=1470&q=80"
+                             alt="Dashboard Administrativo"
+                             class="w-full h-48 object-cover">
+                        <div class="absolute top-2 right-2 bg-blue-600 text-white text-xs px-2 py-1 rounded-md">
+                            Django
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold mb-2 text-cyan-400">Dashboard Administrativo</h3>
+                        <p class="text-gray-400 mb-4">
+                            Panel de administración desarrollado en Django para gestionar usuarios médicos y farmacéuticos, con métricas y estadísticas de la aplicación.
+                        </p>
+                        <div class="flex flex-wrap gap-2 mb-4">
+                            <span class="bg-gray-800 text-cyan-400 text-xs px-2 py-1 rounded">Django</span>
+                            <span class="bg-gray-800 text-blue-400 text-xs px-2 py-1 rounded">Python</span>
+                            <span class="bg-gray-800 text-green-400 text-xs px-2 py-1 rounded">Bootstrap</span>
+                            <span class="bg-gray-800 text-yellow-400 text-xs px-2 py-1 rounded">Chart.js</span>
+                            <span class="bg-gray-800 text-purple-400 text-xs px-2 py-1 rounded">PostgreSQL</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="badge" style="background-color: #28a745;">Completo</span>
+                            <div class="flex space-x-2">
+                                <a href="#" class="text-gray-400 hover:text-cyan-400" title="Ver demo">
+                                    <i class="fas fa-external-link-alt"></i>
+                                </a>
+                                <a href="#" class="text-gray-400 hover:text-white" title="Código fuente">
+                                    <i class="fab fa-github"></i>
+                                </a>
+                                <a href="https://youtu.be/tWAaY6dF7Gg" class="text-gray-400 hover:text-red-400" title="Ver video">
+                                    <i class="fas fa-video"></i>
+                                </a>
+                            </div>
+                        </div>
+                        <button onclick="openModal('project1Modal')" class="w-full mt-4 bg-gray-800 hover:bg-gray-700 text-white px-4 py-2 rounded-md transition-all duration-300">
+                            Ver Detalles del Proyecto
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Proyecto 2 - Descargador de Videos -->
+                <div class="project-card bg-gray-900 rounded-lg overflow-hidden border border-gray-800 transition-all duration-500">
+                    <div class="relative">
+                        <img src="https://images.unsplash.com/photo-1611162617213-7d7a39e9b1d7?ixlib=rb-4.0.3&auto=format&fit=crop&w=1074&q=80"
+                             alt="Descargador de Videos"
+                             class="w-full h-48 object-cover">
+                        <div class="absolute top-2 right-2 bg-blue-600 text-white text-xs px-2 py-1 rounded-md">
+                            Ionic
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold mb-2 text-blue-400">Descargador de Videos Multiplataforma</h3>
+                        <p class="text-gray-400 mb-4">
+                            Aplicación móvil desarrollada con Ionic y Angular para descargar videos de YouTube, Twitch, Instagram, TikTok y Facebook en formatos MP4 y MP3.
+                        </p>
+                        <div class="flex flex-wrap gap-2 mb-4">
+                            <span class="bg-gray-800 text-cyan-400 text-xs px-2 py-1 rounded">Ionic</span>
+                            <span class="bg-gray-800 text-blue-400 text-xs px-2 py-1 rounded">Angular</span>
+                            <span class="bg-gray-800 text-green-400 text-xs px-2 py-1 rounded">TypeScript</span>
+                            <span class="bg-gray-800 text-yellow-400 text-xs px-2 py-1 rounded">Node.js</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="badge" style="background-color: #6c757d;">En Desarrollo</span>
+                            <div class="flex space-x-2">
+                                <a href="#" class="text-gray-400 hover:text-cyan-400" title="Ver demo">
+                                    <i class="fas fa-external-link-alt"></i>
+                                </a>
+                                <a href="#" class="text-gray-400 hover:text-white" title="Código fuente">
+                                    <i class="fab fa-github"></i>
+                                </a>
+                                <a href="https://youtu.be/3Zavo-oMTQc" class="text-gray-400 hover:text-red-400" title="Ver video">
+                                    <i class="fas fa-video"></i>
+                                </a>
+                            </div>
+                        </div>
+                        <button onclick="openModal('project2Modal')" class="w-full mt-4 bg-gray-800 hover:bg-gray-700 text-white px-4 py-2 rounded-md transition-all duration-300">
+                            Ver Detalles del Proyecto
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Proyecto 3 - Recetas Médicas -->
+                <div class="project-card bg-gray-900 rounded-lg overflow-hidden border border-gray-800 transition-all duration-500">
+                    <div class="relative">
+                        <img src="https://images.unsplash.com/photo-1586773860418-d37222d8fce3?ixlib=rb-4.0.3&auto=format&fit=crop&w=1470&q=80"
+                             alt="Sistema de Recetas Médicas"
+                             class="w-full h-48 object-cover">
+                        <div class="absolute top-2 right-2 bg-blue-600 text-white text-xs px-2 py-1 rounded-md">
+                            Ionic
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold mb-2 text-purple-400">Sistema de Gestión de Recetas Médicas</h3>
+                        <p class="text-gray-400 mb-4">
+                            Aplicación web completa desarrollada con Django que permite a los médicos crear recetas digitales y a los pacientes gestionar sus prescripciones médicas de forma segura.
+                        </p>
+                        <div class="flex flex-wrap gap-2 mb-4">
+                            <span class="bg-gray-800 text-cyan-400 text-xs px-2 py-1 rounded">Angular</span>
+                            <span class="bg-gray-800 text-blue-400 text-xs px-2 py-1 rounded">Ionic</span>
+                            <span class="bg-gray-800 text-yellow-400 text-xs px-2 py-1 rounded">FireBase</span>
+                            <span class="bg-gray-800 text-green-400 text-xs px-2 py-1 rounded">HTML/CSS</span>
+                            <span class="bg-gray-800 text-yellow-400 text-xs px-2 py-1 rounded">TypeScript</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="badge" style="background-color: #28a745;">Proyecto Completo</span>
+                            <div class="flex space-x-2">
+                                <a href="#" class="text-gray-400 hover:text-cyan-400" title="Ver demo">
+                                    <i class="fas fa-external-link-alt"></i>
+                                </a>
+                                <a href="#" class="text-gray-400 hover:text-white" title="Código fuente">
+                                    <i class="fab fa-github"></i>
+                                </a>
+                                <a href="https://youtu.be/RcJmEpFmVdQ" class="text-gray-400 hover:text-red-400" title="Ver video">
+                                    <i class="fas fa-video"></i>
+                                </a>
+                            </div>
+                        </div>
+                        <button onclick="openModal('project3Modal')" class="w-full mt-4 bg-gray-800 hover:bg-gray-700 text-white px-4 py-2 rounded-md transition-all duration-300">
+                            Ver Detalles del Proyecto
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Proyecto 4 - Clínica Veterinaria -->
+                <div class="project-card bg-gray-900 rounded-lg overflow-hidden border border-gray-800 transition-all duration-500">
+                    <div class="relative">
+                        <img src="https://images.unsplash.com/photo-1596272875729-ed2ff7d6d9c5?ixlib=rb-4.0.3&auto=format&fit=crop&w=1470&q=80"
+                             alt="Clínica Veterinaria"
+                             class="w-full h-48 object-cover">
+                        <div class="absolute top-2 right-2 bg-blue-600 text-white text-xs px-2 py-1 rounded-md">
+                            Django
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold mb-2 text-yellow-400">Sitio Web para Clínica Veterinaria</h3>
+                        <p class="text-gray-400 mb-4">
+                            Plataforma informativa con sistema de citas en línea para una clínica veterinaria. Incluye información de servicios, formulario de contacto y administración de citas.
+                        </p>
+                        <div class="flex flex-wrap gap-2 mb-4">
+                            <span class="bg-gray-800 text-cyan-400 text-xs px-2 py-1 rounded">Django</span>
+                            <span class="bg-gray-800 text-blue-400 text-xs px-2 py-1 rounded">Python</span>
+                            <span class="bg-gray-800 text-green-400 text-xs px-2 py-1 rounded">Bootstrap</span>
+                            <span class="bg-gray-800 text-yellow-400 text-xs px-2 py-1 rounded">JavaScript</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="badge" style="background-color: #6c757d;">En Desarrollo</span>
+                            <div class="flex space-x-2">
+                                <a href="https://lionel1284.github.io/PatitasFelices/" class="text-gray-400 hover:text-cyan-400" title="Ver demo">
+                                    <i class="fas fa-external-link-alt"></i>
+                                </a>
+                                <a href="#" class="text-gray-400 hover:text-white" title="Código fuente">
+                                    <i class="fab fa-github"></i>
+                                </a>
+                                <a href="#" class="text-gray-400 hover:text-red-400" title="Ver video">
+                                    <i class="fas fa-video"></i>
+                                </a>
+                            </div>
+                        </div>
+                        <button onclick="openModal('project4Modal')" class="w-full mt-4 bg-gray-800 hover:bg-gray-700 text-white px-4 py-2 rounded-md transition-all duration-300">
+                            Ver Detalles del Proyecto
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Proyecto 5 - Tienda Online -->
+                <div class="project-card bg-gray-900 rounded-lg overflow-hidden border border-gray-800 transition-all duration-500">
+                    <div class="relative">
+                        <img src="https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?ixlib=rb-4.0.3&auto=format&fit=crop&w=1470&q=80"
+                             alt="Tienda Online"
+                             class="w-full h-48 object-cover">
+                        <div class="absolute top-2 right-2 bg-blue-600 text-white text-xs px-2 py-1 rounded-md">
+                            Django
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold mb-2 text-green-400">Tienda Online de Electrodomésticos</h3>
+                        <p class="text-gray-400 mb-4">
+                            E-commerce desarrollado con Django para la venta de electrodomésticos. Incluye catálogo de productos, carrito de compras y panel de administración.
+                        </p>
+                        <div class="flex flex-wrap gap-2 mb-4">
+                            <span class="bg-gray-800 text-cyan-400 text-xs px-2 py-1 rounded">Django</span>
+                            <span class="bg-gray-800 text-blue-400 text-xs px-2 py-1 rounded">Python</span>
+                            <span class="bg-gray-800 text-yellow-400 text-xs px-2 py-1 rounded">JavaScript</span>
+                            <span class="bg-gray-800 text-green-400 text-xs px-2 py-1 rounded">CSS</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="badge" style="background-color: #6c757d;">En Desarrollo</span>
+                            <div class="flex space-x-2">
+                                <a href="#" class="text-gray-400 hover:text-cyan-400" title="Ver demo">
+                                    <i class="fas fa-external-link-alt"></i>
+                                </a>
+                                <a href="#" class="text-gray-400 hover:text-white" title="Código fuente">
+                                    <i class="fab fa-github"></i>
+                                </a>
+                                <a href="https://youtu.be/BfJ0sU1XV1s" class="text-gray-400 hover:text-red-400" title="Ver video">
+                                    <i class="fas fa-video"></i>
+                                </a>
+                            </div>
+                        </div>
+                        <button onclick="openModal('project5Modal')" class="w-full mt-4 bg-gray-800 hover:bg-gray-700 text-white px-4 py-2 rounded-md transition-all duration-300">
+                            Ver Detalles del Proyecto
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Proyecto 6 - Proyectos Python -->
+                <div class="project-card bg-gray-900 rounded-lg overflow-hidden border border-gray-800 transition-all duration-500">
+                    <div class="relative">
+                        <img src="https://images.unsplash.com/photo-1542831371-29b0f74f9713?ixlib=rb-4.0.3&auto=format&fit=crop&w=1470&q=80"
+                             alt="Proyectos Python"
+                             class="w-full h-48 object-cover">
+                        <div class="absolute top-2 right-2 bg-blue-600 text-white text-xs px-2 py-1 rounded-md">
+                            Python
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold mb-2 text-red-400">Proyectos Varios en Python</h3>
+                        <p class="text-gray-400 mb-4">
+                            Diversos scripts y aplicaciones desarrolladas en Python que demuestran mis habilidades en el lenguaje, incluyendo automatizaciones, análisis de datos y herramientas de productividad.
+                        </p>
+                        <div class="flex flex-wrap gap-2 mb-4">
+                            <span class="bg-gray-800 text-yellow-400 text-xs px-2 py-1 rounded">Python</span>
+                            <span class="bg-gray-800 text-blue-400 text-xs px-2 py-1 rounded">Scripting</span>
+                            <span class="bg-gray-800 text-green-400 text-xs px-2 py-1 rounded">Automatización</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="badge">Varios Proyectos</span>
+                            <div class="flex space-x-2">
+                                <a href="#" class="text-gray-400 hover:text-cyan-400" title="Ver demo">
+                                    <i class="fas fa-external-link-alt"></i>
+                                </a>
+                                <a href="#" class="text-gray-400 hover:text-white" title="Código fuente">
+                                    <i class="fab fa-github"></i>
+                                </a>
+                                <a href="#" class="text-gray-400 hover:text-red-400" title="Ver video">
+                                    <i class="fas fa-video"></i>
+                                </a>
+                            </div>
+                        </div>
+                        <button onclick="openModal('project6Modal')" class="w-full mt-4 bg-gray-800 hover:bg-gray-700 text-white px-4 py-2 rounded-md transition-all duration-300">
+                            Ver Detalles del Proyecto
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-center mt-12">
+                <a href="https://github.com/Lionel1284" class="inline-flex items-center px-6 py-3 border border-cyan-500 text-cyan-500 rounded-md hover:bg-cyan-500 hover:bg-opacity-10 transition-all duration-300">
+                    <i class="fab fa-github mr-2"></i> Ver más en GitHub
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Sección Contacto -->
+    <section id="contact" class="py-20 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-7xl mx-auto">
+            <h2 class="text-3xl md:text-4xl font-bold mb-12 text-center title-font glow-text">
+                <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-cyan-500">Contacto</span>
+            </h2>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
+                <div>
+                    <h3 class="text-2xl font-bold mb-6 text-cyan-400">Envíame un mensaje</h3>
+
+                    <form class="space-y-6" id="contactForm" method="post" action="{% url 'contact' %}">
+                        {% csrf_token %}
+                        
+                        <div>
+                            <label for="name" class="block text-sm font-medium text-gray-400 mb-1">Nombre</label>
+                            <input type="text" id="name" name="name"
+                                   class="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-md focus:outline-none focus:ring-2 focus:ring-cyan-500 text-white placeholder-gray-500 transition-all duration-300"
+                                   placeholder="Tu nombre" required>
+                        </div>
+
+                        <div>
+                            <label for="email" class="block text-sm font-medium text-gray-400 mb-1">Email</label>
+                            <input type="email" id="email" name="email"
+                                   class="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-md focus:outline-none focus:ring-2 focus:ring-cyan-500 text-white placeholder-gray-500 transition-all duration-300"
+                                   placeholder="tu@email.com" required>
+                        </div>
+
+                        <div>
+                            <label for="subject" class="block text-sm font-medium text-gray-400 mb-1">Asunto</label>
+                            <input type="text" id="subject" name="subject"
+                                   class="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-md focus:outline-none focus:ring-2 focus:ring-cyan-500 text-white placeholder-gray-500 transition-all duration-300"
+                                   placeholder="¿En qué puedo ayudarte?" required>
+                        </div>
+
+                        <div>
+                            <label for="message" class="block text-sm font-medium text-gray-400 mb-1">Mensaje</label>
+                            <textarea id="message" name="message" rows="5"
+                                      class="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-md focus:outline-none focus:ring-2 focus:ring-cyan-500 text-white placeholder-gray-500 transition-all duration-300"
+                                      placeholder="Escribe tu mensaje aquí..." required></textarea>
+                        </div>
+
+                        <div>
+                            <button type="submit"
+                                    class="w-full bg-gradient-to-r from-blue-500 to-cyan-600 text-white px-6 py-3 rounded-md font-medium hover:opacity-90 transition-all duration-300 flex items-center justify-center">
+                                <i class="fas fa-paper-plane mr-2"></i> Enviar Mensaje
+                            </button>
+                        </div>
+                    </form>
+                    
+                    <!-- Mensaje de confirmación (oculto inicialmente) -->
+                    <div id="formSuccessMessage" class="hidden mt-4 p-4 bg-green-900 bg-opacity-50 border border-green-700 rounded-md">
+                        <p class="text-green-400 flex items-center">
+                            <i class="fas fa-check-circle mr-2"></i> ¡Mensaje enviado con éxito! Te responderé pronto.
+                        </p>
+                    </div>
+                    
+                    <!-- Mensaje de error (oculto inicialmente) -->
+                    <div id="formErrorMessage" class="hidden mt-4 p-4 bg-red-900 bg-opacity-50 border border-red-700 rounded-md">
+                        <p class="text-red-400 flex items-center">
+                            <i class="fas fa-exclamation-circle mr-2"></i> Hubo un error al enviar el mensaje. Por favor, inténtalo de nuevo.
+                        </p>
+                    </div>
+                </div>
+
+                <div>
+                    <h3 class="text-2xl font-bold mb-6 text-blue-400">Información de Contacto</h3>
+
+                    <div class="space-y-6">
+                        <div class="flex items-start">
+                            <div class="bg-gray-800 p-3 rounded-full mr-4">
+                                <i class="fas fa-map-marker-alt text-cyan-500 text-xl"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-white mb-1">Ubicación</h4>
+                                <p class="text-gray-400">Región Metropolitana, Chile</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-start">
+                            <div class="bg-gray-800 p-3 rounded-full mr-4">
+                                <i class="fas fa-envelope text-blue-500 text-xl"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-white mb-1">Email</h4>
+                                <p class="text-gray-400">nexthybrid7@gmail.com</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-start">
+                            <div class="bg-gray-800 p-3 rounded-full mr-4">
+                                <i class="fab fa-github text-white text-xl"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-white mb-1">GitHub</h4>
+                                <p class="text-gray-400">github.com/Lionel1284</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-start">
+                            <div class="bg-gray-800 p-3 rounded-full mr-4">
+                                <i class="fas fa-code text-yellow-500 text-xl"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-white mb-1">Disponibilidad</h4>
+                                <p class="text-gray-400">Freelance & Proyectos</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-10">
+                        <h4 class="font-bold text-white mb-4 text-xl">Conéctate conmigo</h4>
+                        <div class="flex space-x-4">
+                            <a href="https://github.com/Lionel1284" class="bg-gray-800 hover:bg-gray-700 w-12 h-12 rounded-full flex items-center justify-center transition-all duration-300">
+                                <i class="fab fa-github text-xl"></i>
+                            </a>
+                            <a href="#" class="bg-blue-700 hover:bg-blue-600 w-12 h-12 rounded-full flex items-center justify-center transition-all duration-300">
+                                <i class="fab fa-linkedin-in text-xl"></i>
+                            </a>
+                            <a href="#" class="bg-gray-700 hover:bg-gray-600 w-12 h-12 rounded-full flex items-center justify-center transition-all duration-300">
+                                <i class="fab fa-python text-xl"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-black bg-opacity-80 py-8 px-4 sm:px-6 lg:px-8 border-t border-gray-800">
+        <div class="max-w-7xl mx-auto">
+            <div class="flex flex-col md:flex-row justify-between items-center">
+                <div class="mb-4 md:mb-0">
+                    <span class="text-2xl font-bold title-font text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-cyan-500">
+                        &lt;LeonelDev/&gt;
+                    </span>
+                </div>
+                <div class="text-gray-400 text-sm">
+                    © 2025 Leonel. Desarrollador Django & Python.
+                </div>
+                <div class="mt-4 md:mt-0">
+                    <a href="#home" class="text-gray-400 hover:text-cyan-400 transition-all duration-300">
+                        <i class="fas fa-arrow-up text-xl"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Modals para proyectos -->
+    <!-- Modal 1: Dashboard Administrativo -->
+    <div id="project1Modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('project1Modal')">&times;</span>
+            <h2 class="text-2xl font-bold mb-4 text-cyan-400">Dashboard Administrativo</h2>
+            
+            <div class="project-gallery">
+                <img src="{% static 'img/Admin1.png' %}" alt="Web Admin">
+                <img src="{% static 'img/Admin2.png' %}" alt="Web Admin">
+                <img src="{% static 'img/Admin3.png' %}" alt="Web Admin">
+                <img src="{% static 'img/Admin4.png' %}" alt="Web Admin>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
+                <div>
+                    <h3 class="text-xl font-bold mb-2 text-cyan-400">Funcionalidades</h3>
+                    <ul class="list-disc list-inside pl-4 text-gray-300">
+                        <li>Gestión de usuarios médicos y farmacéuticos</li>
+                        <li>Dashboard con métricas y estadísticas</li>
+                        <li>Sistema de roles y permisos</li>
+                        <li>Reportes y análisis de datos</li>
+                        <li>Interfaz responsive y moderna</li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h3 class="text-xl font-bold mb-2 text-cyan-400">Tecnologías</h3>
+                    <ul class="list-disc list-inside pl-4 text-gray-300">
+                        <li>Django</li>
+                        <li>Python</li>
+                        <li>PostgreSQL</li>
+                        <li>Bootstrap</li>
+                        <li>Chart.js</li>
+                        <li>JavaScript</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="mt-6">
+                <h3 class="text-xl font-bold mb-2 text-cyan-400">Características Destacadas</h3>
+                <p class="text-gray-300 mb-4">
+                    Panel de administración completo desarrollado en Django con sistema de autenticación seguro,
+                    gestión de usuarios, métricas en tiempo real y generación de reportes. Interfaz intuitiva y
+                    responsive para una experiencia de usuario óptima.
+                </p>
+            </div>
+            
+            <div class="mt-6 flex flex-wrap gap-4">
+                <a href="#" class="bg-cyan-600 hover:bg-cyan-700 text-white px-4 py-2 rounded-md flex items-center">
+                    <i class="fas fa-external-link-alt mr-2"></i> Ver Demo
+                </a>
+                <a href="#" class="bg-gray-700 hover:bg-gray-600 text-white px-4 py-2 rounded-md flex items-center">
+                    <i class="fab fa-github mr-2"></i> Código Fuente
+                </a>
+                <a href="https://youtu.be/tWAaY6dF7Gg?si=RQzWvrK_Xg_8TUyX" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-md flex items-center">
+                    <i class="fas fa-video mr-2"></i> Video Demostración
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 2: Descargador de Videos -->
+    <div id="project2Modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('project2Modal')">&times;</span>
+            <h2 class="text-2xl font-bold mb-4 text-blue-400">Descargador de Videos Multiplataforma</h2>
+            
+            <div class="project-gallery">
+                <img src="{% static 'img/Mediadrop1.png' %}" alt="App Mediadrop">
+                <img src="{% static 'img/Mediadrop2.png' %}" alt="App Mediadrop">
+                <img src="{% static 'img/Mediadrop3.png' %}" alt="App Mediadrop">
+                <img src="{% static 'img/Mediadrop4.png' %}" alt="App Mediadrop">
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
+                <div>
+                    <h3 class="text-xl font-bold mb-2 text-blue-400">Funcionalidades</h3>
+                    <ul class="list-disc list-inside pl-4 text-gray-300">
+                        <li>Descarga de videos de YouTube, Twitch, Instagram, TikTok y Facebook</li>
+                        <li>Conversión a formatos MP4 y MP3</li>
+                        <li>Interfaz móvil optimizada</li>
+                        <li>Gestión de descargas en segundo plano</li>
+                        <li>Historial de descargas</li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h3 class="text-xl font-bold mb-2 text-blue-400">Tecnologías</h3>
+                    <ul class="list-disc list-inside pl-4 text-gray-300">
+                        <li>Ionic</li>
+                        <li>Angular</li>
+                        <li>TypeScript</li>
+                        <li>Node.js</li>
+                        <li>Capacitor</li>
+                        <li>API REST</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="mt-6">
+                <h3 class="text-xl font-bold mb-2 text-blue-400">Características Destacadas</h3>
+                <p class="text-gray-300 mb-4">
+                    Aplicación móvil desarrollada con Ionic y Angular que permite descargar videos de múltiples
+                    plataformas en diferentes formatos. Interfaz intuitiva, descargas en segundo plano y
+                    gestión eficiente de recursos.
+                </p>
+            </div>
+            
+            <div class="mt-6 flex flex-wrap gap-4">
+                <a href="#" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md flex items-center">
+                    <i class="fas fa-external-link-alt mr-2"></i> Ver Demo
+                </a>
+                <a href="#" class="bg-gray-700 hover:bg-gray-600 text-white px-4 py-2 rounded-md flex items-center">
+                    <i class="fab fa-github mr-2"></i> Código Fuente
+                </a>
+                <a href="https://youtu.be/3Zavo-oMTQc" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-md flex items-center">
+                    <i class="fas fa-video mr-2"></i> Video Demostración
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 3: Sistema de Recetas Médicas -->
+    <div id="project3Modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('project3Modal')">&times;</span>
+            <h2 class="text-2xl font-bold mb-4 text-purple-400">Sistema de Gestión de Recetas Médicas</h2>
+            
+            <div class="project-gallery">
+                <!-- Sección Médicos -->
+                <div class="mb-6">
+                    <h4 class="text-cyan-400 font-bold mb-3 text-lg">Interfaz Médico</h4>
+                    <div class="grid grid-cols-2 gap-3">
+                        <img src="{% static 'img/Medico1.png' %}" alt="Interfaz de médico" class="h-40 object-cover rounded">
+                        <img src="{% static 'img/Medico2.png' %}" alt="Interfaz de médico" class="h-40 object-cover rounded">
+                        <img src="{% static 'img/Medico3.png' %}" alt="Interfaz de médico" class="h-40 object-cover rounded">
+                        <img src="{% static 'img/LoginReceta.png' %}" alt="Login médico" class="h-40 object-cover rounded">
+                    </div>
+                </div>
+                
+                <!-- Sección Farmacéuticos -->
+                <div class="mb-6">
+                    <h4 class="text-cyan-400 font-bold mb-3 text-lg">Interfaz Farmacéutico</h4>
+                    <div class="grid grid-cols-2 gap-3">
+                        <img src="{% static 'img/Farma1.png' %}" alt="Interfaz Farmacéutico" class="h-40 object-cover rounded">
+                        <img src="{% static 'img/Farma2.png' %}" alt="Interfaz Farmacéutico" class="h-40 object-cover rounded">
+                        <img src="{% static 'img/Farma3.png' %}" alt="Interfaz Farmacéutico" class="h-40 object-cover rounded">
+                        <img src="{% static 'img/Farma4.png' %}" alt="Interfaz Farmacéutico" class="h-40 object-cover rounded">
+                    </div>
+                </div>
+                
+                <!-- Sección Pacientes -->
+                <div>
+                    <h4 class="text-cyan-400 font-bold mb-3 text-lg">Interfaz Paciente Móvil</h4>
+                    <div class="grid grid-cols-2 gap-3">
+                        <img src="{% static 'img/paciente1.png' %}" alt="Login paciente" class="">
+                        <img src="{% static 'img/paciente2.png' %}" alt="Historial" class="">
+                        <img src="{% static 'img/paciente3.png' %}" alt="Código QR" class="">
+                        <img src="{% static 'img/paciente4.png' %}" alt="PDF Receta" class="">
+                        <img src="{% static 'img/paciente5.png' %}" alt="PDF Receta" class="">
+                    </div>
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
+                <div>
+                    <h3 class="text-xl font-bold mb-2 text-purple-400">Funcionalidades</h3>
+                    <ul class="list-disc list-inside pl-4 text-gray-300">
+                        <li>Creación de recetas digitales</li>
+                        <li>Gestión de pacientes</li>
+                        <li>Historial médico</li>
+                        <li>Panel de administración</li>
+                        <li>Sistema de autenticación seguro</li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h3 class="text-xl font-bold mb-2 text-purple-400">Tecnologías</h3>
+                    <ul class="list-disc list-inside pl-4 text-gray-300">
+                        <li>Angular</li>
+                        <li>Ionic</li>
+                        <li>FireBase</li>
+                        <li>TypeScript</li>
+                        <li>HTML/CSS</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="mt-6 flex flex-wrap gap-4">
+                <a href="#" class="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-md flex items-center">
+                    <i class="fas fa-external-link-alt mr-2"></i> Ver Demo
+                </a>
+                <a href="#" class="bg-gray-700 hover:bg-gray-600 text-white px-4 py-2 rounded-md flex items-center">
+                    <i class="fab fa-github mr-2"></i> Código Fuente
+                </a>
+                <a href="https://youtu.be/RcJmEpFmVdQ" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-md flex items-center">
+                    <i class="fas fa-video mr-2"></i> Video Demostración
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 4: Clínica Veterinaria -->
+    <div id="project4Modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('project4Modal')">&times;</span>
+            <h2 class="text-2xl font-bold mb-4 text-yellow-400">Sitio Web para Clínica Veterinaria</h2>
+            
+            <div class="project-gallery">
+                <img src="{% static 'img/Veterinario1.png' %}" alt="Web Veterinario">
+                <img src="{% static 'img/Veterinario2.png' %}" alt="Web Veterinario">
+                <img src="{% static 'img/Veterinario3.png' %}" alt="Web Veterinario">
+                <img src="{% static 'img/Veterinario4.png' %}" alt="Web Veterinario">
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
+                <div>
+                    <h3 class="text-xl font-bold mb-2 text-yellow-400">Funcionalidades</h3>
+                    <ul class="list-disc list-inside pl-4 text-gray-300">
+                        <li>Información de servicios veterinarios</li>
+                        <li>Sistema de citas en línea</li>
+                        <li>Formulario de contacto</li>
+                        <li>Galería de mascotas</li>
+                        <li>Panel de administración</li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h3 class="text-xl font-bold mb-2 text-yellow-400">Tecnologías</h3>
+                    <ul class="list-disc list-inside pl-4 text-gray-300">
+                        <li>Django</li>
+                        <li>Python</li>
+                        <li>SQLite</li>
+                        <li>HTML/CSS/JavaScript</li>
+                        <li>Bootstrap</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="mt-6 flex flex-wrap gap-4">
+                <a href="https://lionel1284.github.io/PatitasFelices/" class="bg-yellow-600 hover:bg-yellow-700 text-white px-4 py-2 rounded-md flex items-center">
+                    <i class="fas fa-external-link-alt mr-2"></i> Ver Demo
+                </a>
+                <a href="#" class="bg-gray-700 hover:bg-gray-600 text-white px-4 py-2 rounded-md flex items-center">
+                    <i class="fab fa-github mr-2"></i> Código Fuente
+                </a>
+                <a href="#" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-md flex items-center">
+                    <i class="fas fa-video mr-2"></i> Video Demostración
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 5: Tienda Online -->
+    <div id="project5Modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('project5Modal')">&times;</span>
+            <h2 class="text-2xl font-bold mb-4 text-green-400">Tienda Online de Electrodomésticos</h2>
+            
+            <div class="project-gallery">
+                <img src="{% static 'img/Electroshop1.png' %}" alt="Electrodomésticos">
+                <img src="{% static 'img/Electroshop2.png' %}" alt="Electrodomésticos">
+                <img src="{% static 'img/Electroshop3.png' %}" alt="Electrodomésticos">
+                <img src="{% static 'img/Electroshop4.png' %}" alt="Electrodomésticos">
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
+                <div>
+                    <h3 class="text-xl font-bold mb-2 text-green-400">Funcionalidades</h3>
+                    <ul class="list-disc list-inside pl-4 text-gray-300">
+                        <li>Catálogo de productos con categorías</li>
+                        <li>Carrito de compras interactivo</li>
+                        <li>Sistema de autenticación de usuarios</li>
+                        <li>Pasarela de pagos integrada</li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h3 class="text-xl font-bold mb-2 text-green-400">Tecnologías</h3>
+                    <ul class="list-disc list-inside pl-4 text-gray-300">
+                        <li>Django</li>
+                        <li>Python</li>
+                        <li>MySQL</li>
+                        <li>Bootstrap</li>
+                        <li>Stripe API (pagos)</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="mt-6">
+                <h3 class="text-xl font-bold mb-2 text-green-400">Características Destacadas</h3>
+                <p class="text-gray-300 mb-4">
+                    E-commerce completo con sistema de gestión de inventario en tiempo real, procesamiento de pagos seguro.
+                </p>
+            </div>
+            
+            <div class="mt-6 flex flex-wrap gap-4">
+                <a href="#" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-md flex items-center">
+                    <i class="fas fa-external-link-alt mr-2"></i> Ver Demo
+                </a>
+                <a href="#" class="bg-gray-700 hover:bg-gray-600 text-white px-4 py-2 rounded-md flex items-center">
+                    <i class="fab fa-github mr-2"></i> Código Fuente
+                </a>
+                <a href="https://youtu.be/BfJ0sU1XV1s" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-md flex items-center">
+                    <i class="fas fa-video mr-2"></i> Video Demostración
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 6: Proyectos Python -->
+    <div id="project6Modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('project6Modal')">&times;</span>
+            <h2 class="text-2xl font-bold mb-4 text-red-400">Proyectos Varios en Python</h2>
+            
+            <div class="project-gallery">
+                <img src="https://images.unsplash.com/photo-1542831371-29b0f74f9713?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="Script de automatización">
+                <img src="https://images.unsplash.com/photo-1581094288338-231b058b38b8?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="Análisis de datos">
+                <img src="https://images.unsplash.com/photo-1581092580497-e0d23cbdf1dc?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="Herramientas de productividad">
+                <img src="https://images.unsplash.com/photo-1581092580497-e0d23cbdf1dc?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="API development">
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
+                <div>
+                    <h3 class="text-xl font-bold mb-2 text-red-400">Proyectos Incluidos</h3>
+                    <ul class="list-disc list-inside pl-4 text-gray-300">
+                        <li>Script de automatización de tareas</li>
+                        <li>Herramienta de análisis de datos</li>
+                        <li>Sistema de scraping web</li>
+                        <li>API REST personalizada</li>
+                        <li>Scripts de administración de sistema</li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h3 class="text-xl font-bold mb-2 text-red-400">Tecnologías</h3>
+                    <ul class="list-disc list-inside pl-4 text-gray-300">
+                        <li>Python</li>
+                        <li>Pandas (análisis de datos)</li>
+                        <li>Requests (HTTP requests)</li>
+                        <li>BeautifulSoup (web scraping)</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="mt-6">
+                <h3 class="text-xl font-bold mb-2 text-red-400">Logros Destacados</h3>
+                <p class="text-gray-300 mb-4">
+                    Diversos scripts y herramientas que demuestran versatilidad en el uso de Python para resolver problemas
+                    específicos, desde automatización de procesos hasta análisis de datos y desarrollo de APIs.
+                </p>
+            </div>
+            
+            <div class="mt-6 flex flex-wrap gap-4">
+                <a href="https://github.com/Lionel1284" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-md flex items-center">
+                    <i class="fab fa-github mr-2"></i> Ver en GitHub
+                </a>
+                <a href="#" class="bg-gray-700 hover:bg-gray-600 text-white px-4 py-2 rounded-md flex items-center">
+                    <i class="fas fa-code mr-2"></i> Ver Ejemplos
+                </a>
+                <a href="#" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md flex items-center">
+                    <i class="fas fa-download mr-2"></i> Descargar Portfolio
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script>
+    // Efecto de máquina de escribir
+    const typewriterTexts = [
+        "Desarrollador Django",
+        "Especialista en Python",
+        "Desarrollador Ionic/Angular",
+        "Creador de Soluciones Web"
+    ];
+
+    let textIndex = 0;
+    let charIndex = 0;
+    let isDeleting = false;
+    let typingSpeed = 100;
+
+    function typeWriter() {
+        const typewriterElement = document.querySelector('.typewriter');
+        const currentText = typewriterTexts[textIndex];
+
+        if (isDeleting) {
+            typewriterElement.textContent = currentText.substring(0, charIndex - 1);
+            charIndex--;
+            typingSpeed = 50;
+        } else {
+            typewriterElement.textContent = currentText.substring(0, charIndex + 1);
+            charIndex++;
+            typingSpeed = 100;
+        }
+
+        if (!isDeleting && charIndex === currentText.length) {
+            isDeleting = true;
+            typingSpeed = 1500; // Pausa al final
+        } else if (isDeleting && charIndex === 0) {
+            isDeleting = false;
+            textIndex = (textIndex + 1) % typewriterTexts.length;
+            typingSpeed = 500; // Pausa antes de empezar
+        }
+
+        setTimeout(typeWriter, typingSpeed);
+    }
+
+    // Funciones para modales
+    function openModal(modalId) {
+        document.getElementById(modalId).style.display = "block";
+    }
+
+    function closeModal(modalId) {
+        document.getElementById(modalId).style.display = "none";
+    }
+
+    // Cerrar modal al hacer clic fuera del contenido
+    window.onclick = function(event) {
+        const modals = document.getElementsByClassName('modal');
+        for (let i = 0; i < modals.length; i++) {
+            if (event.target == modals[i]) {
+                modals[i].style.display = "none";
+            }
+        }
+    }
+
+    // Smooth scroll para enlaces de navegación
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', function (e) {
+            e.preventDefault();
+            const target = document.querySelector(this.getAttribute('href'));
+            if (target) {
+                target.scrollIntoView({
+                    behavior: 'smooth'
+                });
+            }
+        });
+    });
+
+    // Menú móvil
+    document.getElementById('mobile-menu-button').addEventListener('click', function() {
+        const menu = document.getElementById('mobile-menu');
+        menu.classList.toggle('hidden');
+    });
+
+    // Efecto Matrix para el fondo
+    function initMatrix() {
+        const canvas = document.getElementById('matrix');
+        const ctx = canvas.getContext('2d');
+
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        const latin = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789$%&/#@=*';
+        const fontSize = 14;
+        const columns = canvas.width / fontSize;
+
+        const drops = [];
+        for (let i = 0; i < columns; i++) {
+            drops[i] = 1;
+        }
+
+        function draw() {
+            ctx.fillStyle = 'rgba(5, 5, 5, 0.05)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            ctx.fillStyle = '#00b8ff';
+            ctx.font = `${fontSize}px monospace`;
+
+            for (let i = 0; i < drops.length; i++) {
+                const text = latin.charAt(Math.floor(Math.random() * latin.length));
+                ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+
+                if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+                    drops[i] = 0;
+                }
+                drops[i]++;
+            }
+        }
+
+        setInterval(draw, 35);
+    }
+
+    // Manejo del formulario de contacto con AJAX - VERSIÓN MEJORADA
+    function setupContactForm() {
+        const contactForm = document.getElementById('contactForm');
+        if (contactForm) {
+            contactForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                console.log("Formulario enviado...");
+                
+                // Ocultar mensajes previos
+                const successMessage = document.getElementById('formSuccessMessage');
+                const errorMessage = document.getElementById('formErrorMessage');
+                if (successMessage) successMessage.classList.add('hidden');
+                if (errorMessage) errorMessage.classList.add('hidden');
+                
+                // Mostrar indicador de carga
+                const submitBtn = this.querySelector('button[type="submit"]');
+                const originalText = submitBtn.innerHTML;
+                submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i> Enviando...';
+                submitBtn.disabled = true;
+                
+                // Recoger datos del formulario
+                const formData = new FormData(this);
+                
+                // Enviar datos con AJAX
+                fetch(this.action, {
+                    method: 'POST',
+                    body: formData,
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest',
+                    }
+                })
+                .then(response => {
+                    console.log("Respuesta recibida:", response.status);
+                    if (!response.ok) {
+                        throw new Error('Error en la respuesta del servidor: ' + response.status);
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    console.log("Datos recibidos:", data);
+                    if (data.success) {
+                        // Mostrar mensaje de éxito
+                        if (successMessage) {
+                            successMessage.classList.remove('hidden');
+                            this.reset();
+                            
+                            // Ocultar mensaje después de 5 segundos
+                            setTimeout(() => {
+                                successMessage.classList.add('hidden');
+                            }, 5000);
+                        }
+                    } else {
+                        // Mostrar mensaje de error con detalles
+                        const errorMsg = data.error || 'Error desconocido';
+                        if (errorMessage) {
+                            errorMessage.classList.remove('hidden');
+                            const errorParagraph = errorMessage.querySelector('p');
+                            if (errorParagraph) {
+                                errorParagraph.innerHTML = '<i class="fas fa-exclamation-circle mr-2"></i> Error: ' + errorMsg;
+                            }
+                        }
+                        console.error("Error del servidor:", errorMsg);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error en la solicitud:', error);
+                    // Mostrar mensaje de error
+                    if (errorMessage) {
+                        errorMessage.classList.remove('hidden');
+                        const errorParagraph = errorMessage.querySelector('p');
+                        if (errorParagraph) {
+                            errorParagraph.innerHTML = '<i class="fas fa-exclamation-circle mr-2"></i> Error de conexión: ' + error.message;
+                        }
+                    }
+                })
+                .finally(() => {
+                    // Restaurar botón
+                    submitBtn.innerHTML = originalText;
+                    submitBtn.disabled = false;
+                });
+            });
+        } else {
+            console.log("Formulario de contacto no encontrado");
+        }
+    }
+
+    // Iniciar el efecto cuando la página cargue
+    document.addEventListener('DOMContentLoaded', () => {
+        setTimeout(typeWriter, 1000);
+        initMatrix();
+
+        // Animación de las barras de habilidades
+        const skillBars = document.querySelectorAll('.skill-bar');
+
+        const animateSkills = () => {
+            skillBars.forEach(bar => {
+                const skillLevel = bar.style.getPropertyValue('--skill-level');
+                bar.style.width = skillLevel;
+            });
+        };
+
+        // Observador para animar habilidades cuando son visibles
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    animateSkills();
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, {threshold: 0.5});
+
+        const skillsSection = document.getElementById('skills');
+        if (skillsSection) {
+            observer.observe(skillsSection);
+        }
+
+        // Configurar el formulario de contacto
+        setupContactForm();
+    });
+
+    // Redimensionar canvas cuando cambia el tamaño de la ventana
+    window.addEventListener('resize', () => {
+        const canvas = document.getElementById('matrix');
+        if (canvas) {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+    });
+</script>
+</body>
+</html>
